@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>InvoiceGuard alert</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI",Arial,sans-serif;color:#fff;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;padding:18px 22px;border:5px solid #fecaca}
+body.red{background:#b91c1c}
+body.bigred{background:#991b1b;border-color:#fff;animation:flash .7s infinite alternate}
+body.green{background:#166534;border-color:#bbf7d0}
+@keyframes flash{from{background:#dc2626;border-color:#fff}to{background:#450a0a;border-color:#fca5a5}}
+.tag{font-size:13px;letter-spacing:2px;font-weight:700;opacity:.9}
+h1{margin:4px 0 10px;font-size:26px;line-height:1.15}
+body.bigred h1{font-size:30px}
+.lines{flex:1;overflow:auto;font-size:15px;line-height:1.45}
+.lines div{margin-bottom:4px;word-break:break-word}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{font:700 17px "Segoe UI",Arial,sans-serif;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;color:#111;background:#fff;box-shadow:0 4px 0 #0005}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+button.later{background:#d1d5db}
+button.choice{background:#fef9c3;text-align:left}
+</style></head>
+<body>
+<div class="tag" id="tag"></div>
+<h1 id="title"></h1>
+<div class="lines" id="lines"></div>
+<div class="btns" id="btns"></div>
+<script>
+(async function(){
+  const id = new URLSearchParams(location.search).get('id');
+  const d = await ig.invoke('alert:get', id);
+  if(!d) return;
+  document.body.className = d.level;
+  document.getElementById('tag').textContent = d.level === 'green' ? 'QUESTION - NOT A DUPLICATE (YET)' : 'INVOICEGUARD WARNING';
+  const lines = document.getElementById('lines'), btns = document.getElementById('btns');
+  const add = t => { const e = document.createElement('div'); e.textContent = t; lines.appendChild(e); };
+  const btn = (t, cls, fn) => { const b = document.createElement('button'); b.textContent = t; if(cls) b.className = cls; b.onclick = fn; btns.appendChild(b); };
+  if(d.level === 'green'){
+    document.getElementById('title').textContent = d.forOld ? 'Which item was this EARLIER memo?' : 'Which item is this memo for?';
+    add('Supplier invoice no: ' + d.invLast + (d.party ? '   (' + d.party + ')' : ''));
+    add('Memo item typed in Tally: "' + d.itemName + '"');
+    if(d.forOld && d.oldWhen) add('Earlier memo: ' + d.oldWhen);
+    add('Pick the item from the sales invoice:');
+    d.choices.forEach(c => btn(c.name, 'choice', () => ig.invoke('q:answer', id, c.key)));
+    btn('Later', 'later', () => ig.invoke('q:answer', id, null));
+  } else {
+    document.getElementById('title').textContent = d.title;
+    (d.lines || []).forEach(add);
+    btn('Checked', '', () => ig.invoke('alert:checked', id));
+  }
+})();
+</script></body></html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>InvoiceGuard</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#eef2f7;font:14px "Segoe UI",Arial,sans-serif;color:#1f2937;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{height:36px}
+header h1{margin:0;font-size:21px}
+header .sp{flex:1}
+.chip{border-radius:999px;padding:5px 13px;font-weight:700;font-size:13px;background:#ffffff26}
+.chip.ok{background:#16a34a}.chip.bad{background:#dc2626;animation:bl 1s infinite alternate}
+@keyframes bl{from{opacity:1}to{opacity:.55}}
+nav{display:flex;gap:6px;padding:10px 18px 0}
+nav button{border:0;background:#dbe4f0;border-radius:10px 10px 0 0;padding:9px 18px;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer;color:#334155}
+nav button.on{background:#fff;color:#1e3a8a}
+main{flex:1;overflow:auto;background:#fff;margin:0 18px 18px;border-radius:0 12px 12px 12px;padding:14px;box-shadow:0 4px 14px #0f172a14}
+.tab{display:none}.tab.on{display:block}
+.banner{background:#fef3c7;border:2px solid #f59e0b;color:#92400e;border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:10px;cursor:pointer}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.bar input[type=text]{padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;min-width:220px;font:inherit}
+.pill{border:1.5px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 14px;font:700 13px inherit;cursor:pointer}
+.pill.on{background:#2563eb;color:#fff;border-color:#2563eb}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:-14px;background:#1e3a8a;color:#fff;text-align:left;padding:8px 8px;white-space:nowrap}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+tr.nopo td{background:#fef9c3}
+tr.dup td{background:#fee2e2}
+tr.need td{background:#fef9c3}
+td .it{white-space:pre-line}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12px}
+.tag.sale{background:#dbeafe;color:#1e40af}.tag.purchase{background:#ede9fe;color:#5b21b6}
+.flag{color:#b91c1c;font-weight:700;font-size:12px}
+.nop{font-weight:800;color:#92400e}
+td input{width:120px;padding:5px 7px;border:1.5px solid #f59e0b;border-radius:6px;font:inherit}
+td button{margin-left:4px;border:0;background:#2563eb;color:#fff;border-radius:6px;padding:5px 9px;font:700 12px inherit;cursor:pointer}
+td button.x{background:#9ca3af}
+.empty{padding:40px;text-align:center;color:#6b7280}
+.shot{max-width:100%;border:1px solid #cbd5e1;border-radius:8px}
+pre{background:#0f172a;color:#d1fae5;border-radius:8px;padding:10px;max-height:280px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:14px}
+.btn{border:0;background:#2563eb;color:#fff;border-radius:8px;padding:9px 16px;font:700 14px inherit;cursor:pointer;margin-right:8px;margin-top:6px}
+.btn.g{background:#64748b}
+.f{margin:8px 0}.f label{display:block;font-weight:600;font-size:12px;color:#4b5563;margin-bottom:3px}
+.f input,.f select{padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font:inherit;width:260px}
+.small{color:#6b7280;font-size:12px}
+</style></head><body>
+<header>
+  <img src="../assets/shell.png" alt="">
+  <h1>InvoiceGuard</h1>
+  <span class="chip" id="cTally">Tally: ...</span>
+  <span class="chip" id="cNet"></span>
+  <span class="sp"></span>
+  <span class="chip" id="cWho"></span>
+</header>
+<nav>
+  <button class="on" data-t="t1">Entries</button>
+  <button data-t="t2">What InvoiceGuard sees</button>
+  <button data-t="t3">Settings</button>
+</nav>
+<main>
+  <div class="tab on" id="t1">
+    <div class="banner" id="banner" hidden></div>
+    <div class="bar">
+      <button class="pill on" data-f="all">All</button>
+      <button class="pill" data-f="nopo">No PO / no invoice no.</button>
+      <button class="pill" data-f="flag">Warnings</button>
+      <button class="pill" data-f="sale">Sales</button>
+      <button class="pill" data-f="purchase">Purchases</button>
+      <input type="text" id="q" placeholder="Search customer, invoice, PO, item...">
+      <span class="small" id="count"></span>
+    </div>
+    <table><thead><tr>
+      <th>Date</th><th>Time</th><th>Computer</th><th>Type</th><th>Customer / Supplier</th><th>Invoice no.</th><th>PO</th><th>Items</th><th>Quantity</th><th>Amount</th><th>Warnings</th><th></th>
+    </tr></thead><tbody id="tb"></tbody></table>
+    <div class="empty" id="empty" hidden>No entries yet. Enter an invoice or memo in Tally and it will appear here.</div>
+  </div>
+
+  <div class="tab" id="t2">
+    <p class="small">This shows what InvoiceGuard reads from the Tally window right now. If a warning does not appear when it should, look here first.</p>
+    <div class="bar"><span class="chip ok" id="dScreen">-</span><span class="small" id="dInfo"></span></div>
+    <div class="grid">
+      <div><b>Picture of Tally</b><br><img class="shot" id="dShot" alt="No picture yet"></div>
+      <div><b>What was understood</b><pre id="dFrame">-</pre><b>Text that was read</b><pre id="dLines">-</pre></div>
+    </div>
+  </div>
+
+  <div class="tab" id="t3">
+    <div class="card">
+      <b>This computer</b>
+      <div class="f"><label>Role</label><select id="sRole"><option value="main">Main computer (keeps the shared list)</option><option value="other">Other computer</option></select></div>
+      <div class="f" id="sIpBox"><label>Main computer IP address</label><input type="text" id="sIp"></div>
+      <div class="f"><label>Name of this computer</label><input type="text" id="sName"></div>
+      <button class="btn" id="sSave">Save (InvoiceGuard restarts)</button>
+      <button class="btn g" id="sTest">Test connection</button>
+      <div class="small" id="sMsg"></div>
+    </div>
+    <div class="card" id="dataCard">
+      <b>Data (main computer)</b>
+      <p class="small">The list is saved after every entry. A backup copy is made every day (kept 90 days). To move to the boss's computer later: Export here, install InvoiceGuard there, then Import.</p>
+      <button class="btn" id="bExp">Export data file</button>
+      <button class="btn g" id="bImp">Import data file</button>
+      <button class="btn g" id="bFolder">Open data folder</button>
+      <div class="small" id="dMsg"></div>
+    </div>
+  </div>
+</main>
+<script src="main.js"></script>
+</body></html>

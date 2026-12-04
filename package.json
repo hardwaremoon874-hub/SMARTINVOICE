@@ -1,0 +1,53 @@
+{
+  "name": "invoiceguard",
+  "productName": "InvoiceGuard",
+  "version": "1.0.0",
+  "description": "Watches Tally ERP 9 and warns about duplicate invoice and memo entries.",
+  "author": "InvoiceGuard",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.js",
+    "prepare-ocr": "node scripts/prepare-ocr.js",
+    "dist": "electron-builder --win nsis --x64 --ia32 --publish never"
+  },
+  "dependencies": {
+    "tesseract.js": "4.1.4"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "electron": "22.3.27",
+    "electron-builder": "23.6.0"
+  },
+  "build": {
+    "appId": "lk.invoiceguard.app",
+    "productName": "InvoiceGuard",
+    "copyright": "InvoiceGuard",
+    "asar": false,
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "src/**/*", "ui/**/*", "assets/**/*", "package.json"],
+    "extraResources": [{ "from": "ocr-data", "to": "ocr-data" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64", "ia32"] }],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "InvoiceGuard",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "InvoiceGuard Setup.${ext}",
+      "include": "build/installer.nsh"
+    }
+  }
+}
