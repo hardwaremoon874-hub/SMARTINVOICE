@@ -1,53 +1,68 @@
+
 {
-  "name": "invoiceguard",
-  "productName": "InvoiceGuard",
+  "name": "smart-invoice",
+  "productName": "SMART_INVOICE",
   "version": "1.0.0",
-  "description": "Watches Tally ERP 9 and warns about duplicate invoice and memo entries.",
-  "author": "InvoiceGuard",
+  "description": "Tally ERP 9 Duplicate Invoice and Purchase Memo Detection",
+  "author": "SMART_INVOICE",
   "main": "main.js",
-  "license": "UNLICENSED",
-  "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node test/run.js",
-    "prepare-ocr": "node scripts/prepare-ocr.js",
-    "dist": "electron-builder --win nsis --x64 --ia32 --publish never"
+    "ocrdata": "node scripts/get-ocr-data.js",
+    "test": "node scripts/test-logic.js",
+    "dist": "node scripts/get-ocr-data.js && electron-builder --win nsis"
   },
   "dependencies": {
     "tesseract.js": "4.1.4"
   },
   "devDependencies": {
-    "@tesseract.js-data/eng": "1.0.0",
     "electron": "22.3.27",
     "electron-builder": "23.6.0"
   },
   "build": {
-    "appId": "lk.invoiceguard.app",
-    "productName": "InvoiceGuard",
-    "copyright": "InvoiceGuard",
+    "appId": "lk.smartinvoice.app",
+    "productName": "SMART_INVOICE",
     "asar": false,
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "src/**/*", "ui/**/*", "assets/**/*", "package.json"],
-    "extraResources": [{ "from": "ocr-data", "to": "ocr-data" }],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "logic.js",
+      "parser.js",
+      "preload.js",
+      "ui/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "tessdata",
+        "to": "tessdata"
+      }
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64", "ia32"] }],
-      "icon": "build/icon.ico",
-      "requestedExecutionLevel": "asInvoker"
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "ia32"]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
       "perMachine": true,
+      "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "InvoiceGuard",
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico",
+      "shortcutName": "SMART_INVOICE",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false,
-      "artifactName": "InvoiceGuard Setup.${ext}",
-      "include": "build/installer.nsh"
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "include": "assets/installer.nsh",
+      "artifactName": "SMART_INVOICE Setup-${arch}.${ext}"
     }
   }
 }
